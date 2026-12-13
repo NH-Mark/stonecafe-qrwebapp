@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { useCartStore } from "@/src/store/useCartStore";
@@ -48,6 +48,23 @@ export default function MenuPage() {
         menu,
         loading
     } = useMenu(locationId);
+
+    const visibleCategories = useMemo(() => {
+        return categories.filter((category) => Boolean(category.active));
+    }, [categories]);
+
+    useEffect(() => {
+        if (selectedCategory === null) {
+            return;
+        }
+
+        const selectedCategoryStillVisible =
+            visibleCategories.some((category) => category.id === selectedCategory);
+
+        if (!selectedCategoryStillVisible) {
+            setSelectedCategory(null);
+        }
+    }, [selectedCategory, visibleCategories]);
 
 
 
@@ -286,7 +303,7 @@ px-5
         `
                         }
                     >
-                        {categories.map((cat) => {
+                        {visibleCategories.map((cat) => {
 
                             const title =
                                 locale === "ar"
